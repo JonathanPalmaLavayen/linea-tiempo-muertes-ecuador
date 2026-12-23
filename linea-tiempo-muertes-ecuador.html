@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Línea de tiempo: fallecidos por lluvias en Ecuador</title>
+<meta name="description" content="Línea de tiempo interactiva de las 88 personas fallecidas en eventos por lluvias en Ecuador, por fecha y tipo de evento. Fuente: SNGR, SitRep 161.">
+<style>
+:root{--ink:#191b1f;--ink2:#5a5f68;--line:#dcdfe4}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.w{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:23px;line-height:1.2;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.sub{margin:0 0 14px;color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+button{font:inherit;color:var(--ink);cursor:pointer}
+.chips button{font-size:14px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 10px;display:flex;align-items:center;gap:7px}
+.chips button:hover{border-color:#9aa0aa}
+.chips button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+button:focus-visible{outline:2px solid #2a78d6;outline-offset:2px}
+i.d{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+.m{position:relative}
+svg{display:block;width:100%;height:auto;cursor:pointer}
+svg text{font-size:13px;fill:var(--ink2)}
+svg text.b{font-weight:700;fill:var(--ink)}
+.o{opacity:.12}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid #aab0ba;border-radius:6px;padding:7px 10px;font-size:13px;box-shadow:0 2px 8px #0002;display:none;max-width:220px;z-index:2}
+.tip div{display:flex;align-items:center;gap:6px}
+.rows{display:none}
+.mes{font-size:13px;font-weight:700;color:var(--ink2);margin:10px 0 2px}
+.row{display:grid;grid-template-columns:58px 1fr 22px;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:5px 6px;min-height:34px}
+.row[aria-pressed=true]{background:#e9ecf0;font-weight:700}
+.row .u{display:flex;flex-wrap:wrap;gap:3px}
+.row .n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.p{border:1px solid var(--line);border-radius:8px;margin-top:14px}
+.ph{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.ph div{flex:1}
+.ph h2{font-size:18px;margin:0;line-height:1.3}
+.ph p{margin:0;font-size:14px;color:var(--ink2)}
+.ph button{background:#fff;border:1px solid #aab0ba;border-radius:6px;padding:8px 11px;font-size:14px;white-space:nowrap}
+.ph button:disabled{opacity:.35;cursor:default}
+.pb{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;padding:2px 14px 8px;min-height:130px;align-content:start}
+.c{border-bottom:1px solid #eef0f2;padding:10px 0}
+.c h3{font-size:15px;margin:0}
+.k{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;font-size:13px;color:var(--ink2);margin:3px 0 4px}
+.c p{margin:0}.c .v{margin-top:4px;font-size:13px;color:var(--ink2)}
+.f{font-size:12.5px;color:var(--ink2);margin:14px 0 0;line-height:1.5}
+@media(max-width:680px){.w{padding:12px}h1{font-size:20px}.m{display:none}.rows{display:block}.pb{grid-template-columns:minmax(0,1fr);height:270px;overflow:auto}.ph{position:relative;padding:10px;gap:8px}.ph button span{display:none}.ph{text-align:center}}
+</style>
+</head>
+<body>
+<main class="w" id="w">
+<h1>Línea de tiempo: 88 vidas perdidas durante las lluvias en Ecuador</h1>
+<p class="sub">Cada marca es una persona fallecida y su color indica el evento. Elige una fecha para ver qué ocurrió.</p>
+<div class="chips" id="chips" role="group" aria-label="Filtrar por evento"></div>
+<div class="m" id="m"><svg id="svg" viewBox="0 0 948 400" role="img" aria-label="Fallecidos por fecha del evento. El 18 de diciembre es la fecha con más víctimas: 24."></svg><div class="tip" id="tip"></div></div>
+<section class="p" aria-label="Detalle de la fecha"><div class="ph"><button type="button" id="prev" aria-label="Fecha anterior">←<span> Anterior</span></button><div aria-live="polite"><h2 id="h"></h2><p id="t"></p></div><button type="button" id="next" aria-label="Fecha siguiente"><span>Siguiente </span>→</button></div><div class="pb" id="pb" tabindex="0"></div></section>
+<div class="rows" id="rows"></div>
+<p class="f"><b>Fuente:</b> Secretaría Nacional de Gestión de Riesgos (SNGR), SitRep 161. Corte: 29 de agosto al 22 de diciembre de 2026, 15:02. Cifras sujetas a cambios. La fecha es la del evento: algunas personas murieron o fueron halladas después. El informe habla de eventos por lluvias con incidencia de El Niño y no atribuye cada muerte al fenómeno. Dato adicional: SitRep 139 (confirmación de la muerte en Rocafuerte).</p>
+</main>
+<script>
+const C=[{"p":"Los Ríos","c":"Quevedo","q":"Nicolás Infante Díaz","e":"D","n":1,"f":"2026-12-21","t":"Un deslizamiento afectó viviendas y familias; murió una persona adulta mayor.","x":0},{"p":"Manabí","c":"Manta","q":"Eloy Alfaro","e":"I","n":1,"f":"2026-12-18","t":"Una inundación afectó a familias y viviendas de varios sectores.","x":1},{"p":"Manabí","c":"Manta","q":"Eloy Alfaro","e":"D","n":1,"f":"2026-12-18","t":"Una ladera cayó sobre una vivienda de caña; murió una persona y otra resultó herida.","x":0},{"p":"Manabí","c":"San Vicente","q":"San Vicente","e":"A","n":21,"f":"2026-12-18","t":"Las quebradas El Tillal, Rancho Rojo, Bálsamo y La Pega volvieron a desbordarse y arrastraron agua con lodo y palizadas.","x":1},{"p":"Bolívar","c":"San Miguel","q":"Balsapamba","e":"D","n":1,"f":"2026-12-18","t":"Varios deslizamientos bloquearon la vía de primer orden. La persona extraviada fue encontrada sin vida.","x":0},{"p":"Santa Elena","c":"La Libertad","q":"La Libertad","e":"I","n":2,"f":"2026-12-13","t":"El agua lluvia inundó viviendas. Los bomberos recuperaron los cuerpos de una madre y su hija menor de edad.","x":0},{"p":"Guayas","c":"Naranjito","q":"Naranjito","e":"T","n":1,"f":"2026-12-12","t":"Un rayo mató a una persona y dejó herida a otra.","x":0},{"p":"Zamora Chinchipe","c":"Paquisha","q":"Nuevo Quito","e":"D","n":2,"f":"2026-12-11","t":"Deslizamiento en una zona minera. El texto oficial solo menciona heridos.","x":1},{"p":"Guayas","c":"Guayaquil","q":"Tarqui","e":"D","n":3,"f":"2026-12-09","t":"La tierra cedió y una pared colapsó en Balerio Estacio. Las víctimas eran tres menores de edad.","x":0},{"p":"Santa Elena","c":"Santa Elena","q":"Simón Bolívar (Julio Moreno)","e":"I","n":4,"f":"2026-12-08","t":"El río Bejuco se desbordó sobre la vía y arrastró un vehículo con cuatro personas.","x":0},{"p":"Manabí","c":"San Vicente","q":"San Vicente","e":"I","n":6,"f":"2026-12-05","t":"Varias quebradas se desbordaron y arrastraron lodo y palizadas.","x":1},{"p":"Guayas","c":"Santa Lucía","q":"Santa Lucía","e":"I","n":1,"f":"2026-12-05","t":"Una persona cayó en una alcantarilla durante la inundación y se ahogó.","x":0},{"p":"Guayas","c":"Nobol","q":"Narcisa de Jesús","e":"L","n":1,"f":"2026-12-05","t":"Un galpón colapsó parcialmente por la lluvia.","x":1},{"p":"Manabí","c":"Rocafuerte","q":"Sosote","e":"I","n":1,"f":"2026-12-05","t":"La corriente de la quebrada Guarango arrastró a una persona. Su muerte se confirmó el 8 de diciembre.","x":0},{"p":"Santo Domingo","c":"Santo Domingo","q":"Santo Domingo de los Colorados","e":"D","n":5,"f":"2026-12-05","t":"La tierra sepultó una vivienda con cuatro niños y un adolescente dentro.","x":0},{"p":"Manabí","c":"San Vicente","q":"San Vicente","e":"D","n":2,"f":"2026-11-27","t":"Tierra y lodo dañaron varias viviendas.","x":1},{"p":"Los Ríos","c":"Mocache","q":"Mocache","e":"D","n":3,"f":"2026-11-25","t":"Varios deslizamientos afectaron a viviendas y familias.","x":1},{"p":"Manabí","c":"Jipijapa","q":"Puerto de Cayo","e":"I","n":1,"f":"2026-11-25","t":"La creciente del río Jurón arrastró a una persona.","x":0},{"p":"Manabí","c":"Manta","q":"San Lorenzo","e":"L","n":1,"f":"2026-11-25","t":"La creciente de la quebrada El Aromo arrastró a una persona.","x":0},{"p":"Los Ríos","c":"Babahoyo","q":"Clemente Baquerizo","e":"I","n":1,"f":"2026-11-24","t":"El río San Pablo se desbordó y afectó la vía Babahoyo-Montalvo.","x":1},{"p":"Los Ríos","c":"Babahoyo","q":"Pimocha","e":"I","n":1,"f":"2026-11-24","t":"El río Babahoyo se desbordó y afectó la vía Babahoyo-Baba. Murió por sumersión un miembro de la Policía Nacional.","x":0},{"p":"Los Ríos","c":"Quevedo","q":"Viva Alfaro","e":"D","n":2,"f":"2026-11-23","t":"Un deslizamiento afectó viviendas.","x":1},{"p":"Bolívar","c":"Caluma","q":"Caluma","e":"I","n":2,"f":"2026-11-23","t":"La corriente arrastró a una madre y a su hijo en el sector La Chorrera.","x":0},{"p":"Chimborazo","c":"Riobamba","q":"San Juan","e":"A","n":1,"f":"2026-11-22","t":"Un canal de riego se desbordó y arrastró a tres personas; una murió.","x":0},{"p":"Galápagos","c":"Santa Cruz","q":"Puerto Ayora","e":"I","n":1,"f":"2026-11-21","t":"La vivienda colapsó sobre una mujer, que murió días después en cuidados intensivos.","x":0},{"p":"Imbabura","c":"Ibarra","q":"Sagrario","e":"T","n":1,"f":"2026-11-20","t":"Hubo descargas eléctricas en el sector.","x":1},{"p":"El Oro","c":"Santa Rosa","q":"Bellamaría","e":"D","n":1,"f":"2026-11-20","t":"Un deslizamiento hizo caer a una persona a una quebrada, que la arrastró.","x":0},{"p":"Imbabura","c":"Cotacachi","q":"Sagrario","e":"T","n":1,"f":"2026-11-19","t":"Hubo descargas eléctricas en el sector.","x":1},{"p":"Cotopaxi","c":"Pangua","q":"Ramón Campaña","e":"T","n":1,"f":"2026-11-19","t":"Una persona murió por la caída de un rayo.","x":0},{"p":"Chimborazo","c":"Guamote","q":"Guamote","e":"T","n":2,"f":"2026-11-18","t":"Un rayo alcanzó a dos personas.","x":0},{"p":"Guayas","c":"Guayaquil","q":"Pascuales","e":"I","n":1,"f":"2026-11-13","t":"El agua se acumuló en calles y avenidas.","x":1},{"p":"Guayas","c":"Guayaquil","q":"Tarqui","e":"I","n":2,"f":"2026-11-13","t":"La corriente arrastró a dos personas hasta una zanja.","x":0},{"p":"Guayas","c":"Guayaquil","q":"Letamendi","e":"I","n":1,"f":"2026-11-13","t":"Un menor de edad cayó en una zanja y fue arrastrado hasta el Estero Salado.","x":0},{"p":"Guayas","c":"Guayaquil","q":"Tarqui","e":"D","n":1,"f":"2026-11-02","t":"Un deslizamiento afectó una vivienda.","x":1},{"p":"Guayas","c":"Durán","q":"Eloy Alfaro","e":"L","n":1,"f":"2026-11-02","t":"Varias viviendas de construcción mixta sufrieron colapsos.","x":1},{"p":"El Oro","c":"Piñas","q":"Piedras","e":"L","n":1,"f":"2026-10-31","t":"La crecida del río Piedras arrastró a un menor de edad.","x":0},{"p":"Pichincha","c":"Mejía","q":"Alóag","e":"D","n":1,"f":"2026-10-30","t":"Tierra y rocas cayeron sobre la vía y afectaron un vehículo.","x":1},{"p":"Galápagos","c":"Santa Cruz","q":"Bellavista","e":"I","n":1,"f":"2026-10-30","t":"Una mujer murió por sumersión tras el desbordamiento de las encañadas.","x":0},{"p":"Azuay","c":"Camilo Ponce Enríquez","q":"El Carmen de Pijilí","e":"D","n":2,"f":"2026-10-29","t":"Material pétreo sepultó a dos personas.","x":0},{"p":"Guayas","c":"Guayaquil","q":"Tarqui","e":"I","n":1,"f":"2026-10-26","t":"El agua se acumuló en varias calles. El texto oficial solo dice que los extraviados fueron rescatados.","x":1},{"p":"El Oro","c":"Machala","q":"Machala","e":"I","n":1,"f":"2026-10-24","t":"Una persona ingresó al canal El Macho el 26 de octubre y fue hallada sin vida el 28.","x":0},{"p":"Azuay","c":"Camilo Ponce Enríquez","q":"Camilo Ponce Enríquez","e":"D","n":2,"f":"2026-10-18","t":"Un deslizamiento sepultó a dos personas que dormían en un campamento minero.","x":0},{"p":"El Oro","c":"Pasaje","q":"Buenavista","e":"L","n":1,"f":"2026-09-26","t":"El río arrastró a una persona que buscaba oro.","x":0}];
+const E={I:['Inundación','#2a78d6'],D:['Deslizamiento','#a8481a'],T:['Tormenta eléctrica','#eda100'],L:['Lluvias intensas','#1baf7a'],A:['Aluvión','#4a3aa7']};
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',KE=Object.keys(E);
+const M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DS=[...new Set(C.map(c=>c.f))].sort();
+let ev='',cur='2026-12-18';
+const sum=a=>a.reduce((s,c)=>s+c.n,0),on=(f,e=ev)=>C.filter(c=>c.f===f&&(!e||c.e===e)),dates=()=>DS.filter(f=>on(f).length);
+const P=f=>f.split('-').map(Number),largo=f=>P(f)[2]+' de '+M[P(f)[1]-1],corto=f=>P(f)[2]+' '+M[P(f)[1]-1].slice(0,3);
+const per=n=>n===1?'1 persona fallecida':n+' personas fallecidas';
+const dot=e=>`<i class="d" style="background:${E[e][1]}"></i>`;
+const el=(t,a,p,s)=>{const x=document.createElementNS(NS,t);for(const k in a)x.setAttribute(k,a[k]);if(s!=null)x.textContent=s;p.append(x);return x};
+// escala de tiempo real: 29 de agosto a 15 de diciembre
+const day=f=>{const[a,m,d]=P(f);return Date.UTC(a,m-1,d)/864e5},D0=day('2026-08-29'),D1=day('2026-12-22'),st=932/(D1-D0+1);
+const X=f=>8+(day(f)-D0+.5)*st,Y0=362,UH=14,svg=$('svg');
+const sel=el('rect',{y:24,width:st+5,height:Y0-24,fill:'#e9ecf0',rx:3},svg);
+for(const[f,s,an,dx]of[['2026-08-29','29 ago: alerta roja','start',-2],['2026-12-13','13 dic: emergencia nacional','end',2]]){
+  el('line',{x1:X(f),x2:X(f),y1:20,y2:Y0,stroke:'#8b919c','stroke-width':1,'stroke-dasharray':'3 3'},svg);el('text',{x:X(f)+dx,y:13,'text-anchor':an},svg,s)}
+el('line',{x1:0,x2:948,y1:Y0,y2:Y0,stroke:'#8b919c'},svg);
+for(const m of[9,10,11,12]){const f='2026-'+String(m).padStart(2,'0')+'-01',x=X(f)-st/2;el('line',{x1:x,x2:x,y1:Y0,y2:Y0+8,stroke:'#8b919c'},svg);el('text',{x:x+5,y:Y0+20},svg,M[m-1])}
+const U=[],T={};
+for(const f of DS){let k=0;for(const e of KE)for(const c of on(f,e))for(let i=0;i<c.n;i++)U.push([e,el('rect',{x:X(f)-st/2+.7,y:Y0-2-(++k)*UH,width:st-1.4,height:UH-2,rx:1.5,fill:E[e][1]},svg)]);
+  if(k>=5)T[f]=el('text',{class:'b',x:X(f)-7,y:Y0-k*UH+9,'text-anchor':'end'},svg,corto(f)+': '+k)}
+const near=e=>{const b=svg.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*948;return dates().reduce((a,f)=>Math.abs(X(f)-x)<Math.abs(X(a)-x)?f:a)};
+svg.onclick=e=>{cur=near(e);draw()};
+svg.onpointermove=e=>{if(e.pointerType!=='mouse')return;const f=near(e),t=$('tip'),b=$('m').getBoundingClientRect();
+  t.innerHTML=`<b>${largo(f)}</b><br>${per(sum(on(f)))}`+KE.map(k=>{const s=sum(on(f).filter(c=>c.e===k));return s?`<div>${dot(k)}${E[k][0]}: ${s}</div>`:''}).join('');
+  t.style.display='block';const x=X(f)/948*b.width;t.style.left=(x+16+t.offsetWidth>b.width?x-t.offsetWidth-14:x+14)+'px';t.style.top='60px'};
+svg.onpointerleave=()=>$('tip').style.display='none';
+$('chips').innerHTML=['',...KE].map(k=>`<button type="button" data-e="${k}">${k?dot(k)+E[k][0]:'Todos'} <b>${sum(C.filter(c=>!k||c.e===k))}</b></button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;ev=b.dataset.e===ev?'':b.dataset.e;const d=dates();if(!d.includes(cur))cur=d.reduce((a,f)=>sum(on(f))>sum(on(a))?f:a);draw()};
+const go=s=>{const d=dates();cur=d[d.indexOf(cur)+s]||cur;draw()};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('rows').onclick=e=>{const b=e.target.closest('.row');if(b){cur=b.dataset.f;draw();document.querySelector('.p').scrollIntoView({block:'nearest'})}};
+function draw(){
+  const d=dates(),L=on(cur).sort((a,b)=>b.n-a.n),n=sum(L),i=d.indexOf(cur);
+  document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===ev));
+  U.forEach(([e,x])=>x.classList.toggle('o',!!ev&&e!==ev));
+  for(const f in T)T[f].style.display=ev?'none':'';
+  sel.setAttribute('x',X(cur)-st/2-2.5);
+  $('prev').disabled=i===0;$('next').disabled=i===d.length-1;
+  $('h').textContent=largo(cur);
+  $('t').textContent=`${per(n)} · acumulado: ${sum(C.filter(c=>c.f<=cur&&(!ev||c.e===ev)))} de ${sum(C.filter(c=>!ev||c.e===ev))}`;
+  $('pb').innerHTML=L.map(c=>`<article class="c"><h3>${c.c===c.p?c.c:c.c+', '+c.p}</h3><div class="k">${dot(c.e)}<span>${E[c.e][0]}</span><span>·</span><b style="color:var(--ink)">${c.n===1?'1 fallecido':c.n+' fallecidos'}</b></div><p>${c.t}</p>${c.x?'<p class="v">La tabla de fallecidos del informe no menciona a los fallecidos en su descripción.</p>':''}</article>`).join('');
+  $('pb').scrollTop=0;
+  let m=0;$('rows').innerHTML=d.map(f=>{const h=P(f)[1]!==m?(m=P(f)[1],`<p class="mes">${M[m-1][0].toUpperCase()+M[m-1].slice(1)}: ${sum(C.filter(c=>P(c.f)[1]===m&&(!ev||c.e===ev)))}</p>`):'';
+    const l=on(f);return h+`<button type="button" class="row" data-f="${f}" aria-pressed="${f===cur}" aria-label="${largo(f)}: ${per(sum(l))}"><span>${corto(f)}</span><span class="u">${KE.map(k=>dot(k).repeat(sum(l.filter(c=>c.e===k)))).join('')}</span><span class="n">${sum(l)}</span></button>`}).join('');
+}
+draw();
+const H=()=>parent!==window&&parent.postMessage({lineaFallecidos:Math.ceil($('w').getBoundingClientRect().height)},'*');
+addEventListener('load',H);new ResizeObserver(H).observe($('w'));
+</script>
+</body>
+</html>
